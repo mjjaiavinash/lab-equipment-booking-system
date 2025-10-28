@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Equipment | Lab Equipment Booking System</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Book Lab Equipment</h1>
+</header>
+
+<main class="container">
+  <h2>Create a New Booking</h2>
+  <p>Please fill in the form to reserve equipment for your desired time slot.</p>
+
+  <form id="bookingForm">
+
+    <label for="userId">Your User ID</label>
+    <input type="number" id="userId" value="1" placeholder="Enter your User ID" required>
+
+    <label for="equipmentId">Select Equipment ID</label>
+    <select id="equipmentId" required>
+      <option value="" disabled selected>Select equipment ID</option>
+
+      <option value="1">1 - Microscope</option>
+      <option value="2">2 - Centrifuge</option>
+      <option value="3">3 - Spectrometer</option>
+    </select>
+
+    <label for="date">Booking Date</label>
+    <input type="date" id="bookingDate" required>
+
+    <label for="start">Start Time</label>
+    <input type="time" id="startTime" required>
+
+    <label for="end">End Time</label>
+    <input type="time" id="endTime" required>
+
+    <label for="quantity">Quantity</label>
+    <input type="number" id="quantity" min="1" placeholder="Enter number of units" required>
+
+    <p id="message" style="margin-top: 15px; font-weight: bold;"></p>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Submit Booking</button>
+      <a href="/reports" class="btn btn-secondary">View Reports</a>
+      <a href="/" class="btn btn-secondary">Back to Home</a>
+    </div>
+  </form>
+</main>
+
+<footer>
+  © 2025 Lab Equipment Booking System | All Rights Reserved
+</footer>
+
+<script>
+  document.getElementById('bookingForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const messageElement = document.getElementById('message');
+      messageElement.textContent = 'Submitting...';
+      messageElement.style.color = '#2563eb';
+
+      const bookingData = {
+          userId: parseInt(document.getElementById('userId').value),
+          equipmentId: parseInt(document.getElementById('equipmentId').value),
+          bookingDate: document.getElementById('bookingDate').value,
+          startTime: document.getElementById('startTime').value,
+          endTime: document.getElementById('endTime').value,
+          quantity: parseInt(document.getElementById('quantity').value)
+      };
+
+      fetch('/api/bookings', {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(bookingData)
+      })
+      .then(response => {
+          if (response.ok) {
+              return response.json();
+          } else {
+              return response.json().then(data => {
+                  throw new Error(data.error || 'Failed to create booking.');
+              });
+          }
+      })
+      .then(data => {
+          messageElement.textContent = `✅ Booking ID ${data.bookingId} submitted successfully! Status: ${data.status}. Check Reports!`;
+          messageElement.style.color = 'green';
+          document.getElementById('bookingForm').reset();
+          document.getElementById('userId').value = 1;
+      })
+      .catch(error => {
+          console.error('Booking Error:', error);
+          messageElement.textContent = `❌ Error: ${error.message}`;
+          messageElement.style.color = 'red';
+      });
+  });
+</script>
+</body>
+</html>

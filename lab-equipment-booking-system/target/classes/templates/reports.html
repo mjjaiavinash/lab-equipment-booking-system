@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Reports | Lab Equipment Booking System</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header>
+    <h1>Equipment Usage Reports</h1>
+</header>
+
+<main class="container">
+    <h2>Equipment Usage Summary (Approved & Pending Bookings)</h2>
+    <p>Track the total quantity of equipment reserved, including newly submitted requests.</p>
+
+    <div class="report-grid" id="reportsContainer">
+        <p id="loadingMessage">Loading equipment usage data...</p>
+    </div>
+
+    <div class="form-actions">
+        <a href="/booking" class="btn btn-secondary">New Booking</a>
+        <a href="/" class="btn btn-primary">Back to Home</a>
+    </div>
+</main>
+
+<footer>
+    © 2025 Lab Equipment Booking System | Sri Eshwar College of Engineering
+</footer>
+
+<script>
+    const reportsContainer = document.getElementById('reportsContainer');
+    const loadingMessage = document.getElementById('loadingMessage');
+
+    function fetchReports() {
+        reportsContainer.innerHTML = '';
+        loadingMessage.style.display = 'block';
+
+        // ✅ 1. Fetch data from the API endpoint
+        fetch('/api/reports/equipmentusage')
+            .then(response => response.json())
+            .then(reports => {
+                loadingMessage.style.display = 'none';
+
+                if (reports.length === 0) {
+                    reportsContainer.innerHTML = '<p>No equipment usage reports found yet (Submit a booking to see data here!).</p>';
+                    return;
+                }
+
+                // ✅ 2. Loop through the data and create report cards
+                reports.forEach(report => {
+                    const card = document.createElement('div');
+                    card.classList.add('report-card');
+
+                    const equipmentName = report.equipment.charAt(0).toUpperCase() + report.equipment.slice(1);
+
+                    card.innerHTML = `
+                        <h3>${equipmentName}</h3>
+                        <p>Total **${report.totalBookedUnits}** units Reserved.</p>
+                        <button class="btn btn-primary" onclick="alert('Viewing details for ${equipmentName}')">View Details</button>
+                    `;
+                    reportsContainer.appendChild(card);
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching reports:', error);
+                loadingMessage.textContent = '❌ Failed to load reports. Check the server console.';
+                loadingMessage.style.color = 'red';
+            });
+    }
+
+    // Call the function on page load
+    fetchReports();
+</script>
+</body>
+</html>
